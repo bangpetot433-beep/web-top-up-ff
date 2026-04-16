@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BangpetotFF - Top Up Diamond</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .card-diamond:hover {
+            border: 2px solid #fbbf24;
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+        .selected {
+            border: 2px solid #fbbf24;
+            background-color: #fffbeb;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <nav class="bg-blue-600 p-4 text-white shadow-lg">
+        <div class="container mx-auto">
+            <h1 id="nama-toko" class="text-2xl font-bold text-center uppercase tracking-wider">BangpetotFF</h1>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-lg font-semibold mb-4 flex items-center">
+                <span class="bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center mr-2">1</span>
+                Masukkan Player ID
+            </h2>
+            <input type="number" id="player-id" placeholder="Contoh: 12345678" 
+                class="w-full border-2 border-gray-200 p-3 rounded-lg focus:outline-none focus:border-blue-500 transition">
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-lg font-semibold mb-4 flex items-center">
+                <span class="bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center mr-2">2</span>
+                Pilih Nominal Diamond
+            </h2>
+            <div id="diamond-list" class="grid grid-cols-2 gap-4">
+                </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-lg font-semibold mb-4 flex items-center">
+                <span class="bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center mr-2">3</span>
+                Konfirmasi Pembelian
+            </h2>
+            <button onclick="kirimPesanan()" 
+                class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-xl text-lg shadow-lg transition duration-300">
+                Beli Sekarang (Via WhatsApp)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI TOKO (UBAH DI SINI) ---
+        const CONFIG = {
+            namaToko: "BangpetotFF",
+            nomorWA: "6285691029719", // Gunakan kode negara, tanpa '+' atau '0' di depan
+            listDiamond: [
+                { id: 1, jumlah: "50 Diamond", harga: 8000 },
+                { id: 2, jumlah: "70 Diamond", harga: 10000 },
+                { id: 3, jumlah: "140 Diamond", harga: 20000 },
+                { id: 4, jumlah: "355 Diamond", harga: 50000 },
+                { id: 5, jumlah: "720 Diamond", harga: 100000 },
+                { id: 6, jumlah: "1440 Diamond", harga: 200000 },
+            ]
+        };
+
+        let diamondTerpilih = null;
+
+        // Inisialisasi Tampilan
+        document.getElementById('nama-toko').innerText = CONFIG.namaToko;
+        const container = document.getElementById('diamond-list');
+
+        CONFIG.listDiamond.forEach(dm => {
+            const div = document.createElement('div');
+            div.className = "card-diamond border-2 border-gray-100 p-4 rounded-lg cursor-pointer text-center";
+            div.innerHTML = `
+                <p class="font-bold text-gray-800">${dm.jumlah}</p>
+                <p class="text-blue-600 text-sm">Rp ${dm.harga.toLocaleString()}</p>
+            `;
+            div.onclick = () => pilihDiamond(div, dm);
+            container.appendChild(div);
+        });
+
+        function pilihDiamond(element, data) {
+            // Hapus seleksi sebelumnya
+            document.querySelectorAll('.card-diamond').forEach(el => el.classList.remove('selected'));
+            // Tambah seleksi baru
+            element.classList.add('selected');
+            diamondTerpilih = data;
+        }
+
+        function kirimPesanan() {
+            const playerID = document.getElementById('player-id').value;
+
+            if (!playerID) {
+                alert("Mohon masukkan Player ID Anda!");
+                return;
+            }
+            if (!diamondTerpilih) {
+                alert("Mohon pilih jumlah Diamond!");
+                return;
+            }
+
+            // Susun Pesan WhatsApp
+            const pesan = `Halo ${CONFIG.namaToko}, saya ingin beli diamond.%0A%0A` +
+                          `*Detail Pesanan*:%0A` +
+                          `ID Game: ${playerID}%0A` +
+                          `Nominal: ${diamondTerpilih.jumlah}%0A` +
+                          `Harga: Rp ${diamondTerpilih.harga.toLocaleString()}%0A%0A` +
+                          `Mohon diproses ya!`;
+
+            // Buka WhatsApp
+            window.open(`https://wa.me/${CONFIG.nomorWA}?text=${pesan}`, '_blank');
+        }
+    </script>
+</body>
+</html>
